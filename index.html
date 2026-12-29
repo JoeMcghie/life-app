@@ -46,7 +46,7 @@
     </div>
   </div>
   <div class="row" style="margin-bottom:12px"><a class="chip on" href="#food">Diary</a><a class="chip" href="#mealplan">Meal plan</a><a class="chip" href="#groceries">Groceries</a></div>
-  <div class="card" id="dTotals"></div>
+  <div id="dTotals"></div>
   <div class="card">
     <div class="between"><h2>Quick add</h2><select id="fMeal" aria-label="Meal" style="width:auto"></select></div>
     <input id="fSearch" type="search" placeholder="Search your foods" autocomplete="off" aria-label="Search your foods" style="margin-top:10px">
@@ -123,17 +123,19 @@
 </section>
 <section id="v-body" hidden>
   <a class="back" href="#more">More</a>
-  <div class="top"><div><div class="sub">Weigh-ins, daily goals, backup and sync</div><h1>Body and data</h1></div></div>
-  <div class="card">
-    <h2>Weigh-in</h2>
-    <form id="bForm" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px">
-      <label>Date<input id="bDate" type="date"></label>
-      <label>Weight kg<input id="bKg" inputmode="decimal"></label>
-      <label>Body fat %<input id="bBf" inputmode="decimal"></label>
-      <button class="btn" style="grid-column:1/-1">Save weigh-in</button>
-    </form>
-    <div class="list" id="bList" style="margin-top:12px"></div>
-  </div>
+  <div class="dnav"><button class="ghost" id="bdPrev" aria-label="Previous day">‹</button><button class="ghost" id="bdLabel" aria-label="Go to today"></button><button class="ghost" id="bdNext" aria-label="Next day">›</button></div>
+  <div class="between sec"><span>Weight</span><span id="bwDelta"></span></div>
+  <div class="card" id="bWeight"></div>
+  <div class="card" id="bTape"></div>
+  <div class="between sec"><span>Body fat</span><span id="bfTarget"></span></div>
+  <div class="card" id="bFat"></div>
+  <div class="between sec"><span>Waist</span><span id="bwaistNow"></span></div>
+  <div class="card" id="bWaist"></div>
+  <div class="card"><h2>Weigh-ins</h2><div class="list" id="bList" style="margin-top:10px"></div></div>
+</section>
+<section id="v-data" hidden>
+  <a class="back" href="#more">More</a>
+  <div class="top"><div><div class="sub">Daily goals, backup and sync</div><h1>Goals and data</h1></div></div>
   <div class="card">
     <h2>Daily goals</h2>
     <form id="gForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px"></form>
@@ -246,6 +248,7 @@
 <script src="db.js"></script>
 <script src="app.js"></script>
 <script src="more.js"></script>
+<script src="body.js"></script>
 
 </body>
 </html>

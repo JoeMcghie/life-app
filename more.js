@@ -52,7 +52,7 @@ function renderHub(){
   $('#hub').innerHTML=tile('tasks','Tasks',`${openT.length} open${over?` · ${over} overdue`:''}`)+tile('mealplan','Meal plan',mpWeek?`${mpWeek} meals planned this week`:'Nothing planned this week')
    +tile('groceries','Groceries',toBuy?`${toBuy} to buy`:'List is empty')+tile('bills','Bills',billsDue.length?`${billsDue.length} due within a week`:`${M.bills.filter(b=>!b.paid).length} unpaid`)
    +tile('dates','Dates',nextDate?`Next: ${esc(nextDate.title)}, ${when(nextDate.next)}`:'No dates yet')+tile('assets','Assets',assetsDue?`${assetsDue} due within 30 days`:`${M.assets.length} tracked`)
-   +tile('projects','Projects',`${activeP} active${waiting?` · ${waiting} waiting on you`:''}`)+tile('body','Body and data','Weigh-ins, goals, backup and sync');
+   +tile('projects','Projects',`${activeP} active${waiting?` · ${waiting} waiting on you`:''}`)+tile('body','Body','Weight, body fat and waist')+tile('data','Goals and data','Daily goals, backup and sync');
 }
 
 /* ---------- Today cards ---------- */

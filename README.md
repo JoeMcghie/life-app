@@ -7,6 +7,7 @@ assets, money (bank CSV import, rules, budgets, net worth, shares, tax) and proj
 Files
 - index.html, app.css, app.js, db.js: the app and its core screens
 - more.js: meal plan, groceries, bills, dates, assets, money and projects (loads after app.js)
+- body.js: the Body page (weight graph, body fat from neck and navel tape, waist)
 - sw.js: offline support. Change VERSION in sw.js whenever the app files change.
 - manifest.webmanifest, icons/: Home Screen name and icons
 - CLAUDE-FORMAT.md: the block format for More > Add from Claude

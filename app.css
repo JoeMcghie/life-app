@@ -93,3 +93,8 @@ button,a,label{-webkit-tap-highlight-color:transparent}
 table.t{width:100%;border-collapse:collapse;font-size:13px}table.t td,table.t th{padding:7px 4px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}table.t th{color:var(--mute);font-weight:600;font-size:12px}table.t .r{text-align:right}
 .seg2{display:flex;gap:6px;flex-wrap:wrap}
 pre.method{white-space:pre-wrap;font:14px/1.5 inherit;margin:0}
+.dnav{display:flex;gap:8px;margin:4px 0 14px}.dnav button{min-height:44px}.dnav #bdLabel{flex:1;font-size:15px;color:var(--ink)}.dnav #bdPrev,.dnav #bdNext{width:48px;padding:0;font-size:20px}.dnav button[disabled]{opacity:.35}
+.sec{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:6px 4px 6px}
+.chart{width:100%;height:auto;display:block}.chart text{fill:var(--mute);font-size:11px}.chart .gl{stroke:var(--line);stroke-width:1}
+.key{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 6px;vertical-align:-1px}
+.msel{width:auto;min-height:32px;height:32px;font-size:13px;padding:0 8px;margin-top:6px;color:var(--ink)}
