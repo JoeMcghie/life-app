@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Life System</title>
+<meta name="theme-color" content="#0D1015">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Life">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+
+</head>
+<body>
+<main>
+<div id="banner" class="banner" hidden></div>
+
+<section id="v-today">
+  <div class="top">
+    <div><div class="sub" id="tDate"></div><h1>Today</h1></div>
+    <button class="icon fab" id="fab" aria-label="Add food, weight, workout or task"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <div class="card row" style="gap:16px;flex-wrap:nowrap">
+    <div class="ring" id="ring"></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px" id="macros"></div>
+  </div>
+  <div class="grid3" id="tiles" style="margin-bottom:12px"></div>
+  <div class="card" id="tTrain"></div>
+  <div class="card" id="tWeight"></div>
+  <div class="card"><div class="between"><h2>Due today</h2><a href="#tasks" class="small" style="color:var(--acci)">All tasks</a></div><div class="list" id="tTasks" style="margin-top:10px"></div></div>
+</section>
+
+<section id="v-food" hidden>
+  <div class="top">
+    <div><div class="sub">Food diary</div><h1 id="dTitle">Today</h1></div>
+    <div class="row" style="flex-wrap:nowrap">
+      <button class="icon" style="background:var(--card)" id="dPrev" aria-label="Previous day"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="icon" style="background:var(--card)" id="dNext" aria-label="Next day"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <div class="card" id="dTotals"></div>
+  <div class="card">
+    <div class="between"><h2>Quick add</h2><select id="fMeal" aria-label="Meal" style="width:auto"></select></div>
+    <input id="fSearch" type="search" placeholder="Search your foods" autocomplete="off" aria-label="Search your foods" style="margin-top:10px">
+    <div class="res" id="fResults"></div>
+    <div id="fPick" hidden style="margin-top:10px">
+      <div class="card2">
+        <div style="font-weight:600" id="fPickName"></div>
+        <div class="logrow">
+          <label>Amount<input id="fQty" inputmode="decimal"></label>
+          <label>Unit<select id="fUnit"><option value="g">grams</option><option value="serve">serves</option></select></label>
+          <button class="btn" id="fAdd">Add</button>
+        </div>
+        <div class="small mute" id="fPreview" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="fQuick">Quick calories</button><button class="ghost" id="fNew">New food</button><button class="ghost" id="fLib">Foods library</button></div>
+  </div>
+  <div class="card" id="diary"></div>
+</section>
+
+<section id="v-train" hidden>
+  <div class="top"><div><div class="sub" id="trSub">Training</div><h1 id="trTitle">Train</h1></div><div class="num" id="elapsed" style="font-size:20px;font-weight:700"></div></div>
+  <div id="trIdle">
+    <div class="card"><h2>Start a session</h2><div class="list" id="trTemplates" style="margin-top:10px"></div><div class="row" style="margin-top:10px"><button class="ghost" id="trEmpty">Empty session</button></div></div>
+    <div class="card"><h2>This week</h2><div class="week" id="trWeek" style="margin-top:10px"></div></div>
+    <div class="card"><h2>Recent sessions</h2><div class="list" id="trRecent" style="margin-top:10px"></div></div>
+  </div>
+  <div id="trActive" hidden>
+    <div class="card">
+      <div class="prog" id="woProg"></div>
+      <div id="woCur"></div>
+      <div id="woLog">
+        <div class="logrow">
+          <label><span id="repLbl">Reps</span><input id="wReps" inputmode="decimal"></label>
+          <label>kg<input id="wKg" inputmode="decimal"></label>
+          <button class="btn" id="wLog">Log set</button>
+        </div>
+        <div class="card2" id="rest" hidden style="margin-top:10px"><div class="between"><span class="num" id="restT" style="font-size:22px;font-weight:700;color:var(--train)"></span><span class="small mute">Rest</span><button class="ghost" id="restSkip" style="min-height:36px">Skip</button></div><div class="bar" style="margin-top:6px"><i id="restBar" style="background:var(--train);width:0"></i></div></div>
+      </div>
+      <div id="woHint"></div>
+    </div>
+    <div class="card"><div class="between"><h2>Exercises</h2><button class="ghost" id="woAdd">Add exercise</button></div><div class="list" id="woList" style="margin-top:10px"></div></div>
+    <div class="row"><button class="btn" id="woFinish" style="flex:1">Finish session</button><button class="ghost danger" id="woDiscard">Discard</button></div>
+  </div>
+</section>
+
+<section id="v-tasks" hidden>
+  <div class="top"><div><div class="sub" id="tkSub"></div><h1>Tasks</h1></div></div>
+  <div class="card">
+    <form id="tkForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <label style="grid-column:1/-1">New task<input id="tkTitle" placeholder="What needs doing?" autocomplete="off"></label>
+      <label>Due date<input id="tkDue" type="date"></label>
+      <label>Area<select id="tkArea"></select></label>
+      <label>Repeats<select id="tkRep"><option>No</option><option>Weekly</option><option>Monthly</option><option>Quarterly</option><option>Yearly</option></select></label>
+      <label style="display:flex;gap:8px;align-items:center;align-self:end;min-height:44px"><input id="tkImp" type="checkbox" style="width:22px;min-height:22px">Important</label>
+      <button class="btn" style="grid-column:1/-1">Add task</button>
+    </form>
+  </div>
+  <div class="seg" role="group" aria-label="Show" style="margin-bottom:12px"><button data-tf="open" aria-pressed="true">Open</button><button data-tf="done" aria-pressed="false">Done</button></div>
+  <div id="tkList"></div>
+</section>
+
+<section id="v-more" hidden>
+  <div class="top"><div><div class="sub">Claude, body, goals and backups</div><h1>More</h1></div></div>
+  <div class="card" id="claudeCard">
+    <h2>Add from Claude</h2>
+    <p class="small mute" style="margin:6px 0 10px">Ask Claude in chat to work out a meal, a workout, a weigh-in or tasks "for my Life System app". Copy the block it gives you, paste it here, check the preview, then add it.</p>
+    <textarea id="cPaste" rows="4" placeholder="Paste Claude's block here" aria-label="Paste Claude's block here" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="cPreview">Preview</button><button class="btn" id="cAdd" hidden>Add all</button><button class="ghost" id="cClear" hidden>Clear</button></div>
+    <div class="list" id="cList" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h2>Weigh-in</h2>
+    <form id="bForm" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px">
+      <label>Date<input id="bDate" type="date"></label>
+      <label>Weight kg<input id="bKg" inputmode="decimal"></label>
+      <label>Body fat %<input id="bBf" inputmode="decimal"></label>
+      <button class="btn" style="grid-column:1/-1">Save weigh-in</button>
+    </form>
+    <div class="list" id="bList" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h2>Daily goals</h2>
+    <form id="gForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px"></form>
+  </div>
+  <div class="card">
+    <h2>Backup</h2>
+    <p class="small mute" style="margin:6px 0 4px">Everything is stored only on this phone. Save a backup now and then, and keep it in Files or send it to your PC.</p>
+    <div class="small" id="bkStatus" style="margin-bottom:10px"></div>
+    <div class="row"><button class="btn" id="exp">Save backup</button><button class="ghost" id="expCopy">Copy backup</button><label class="ghost" style="display:inline-flex;align-items:center;color:var(--ink);font-size:14px;font-weight:600;cursor:pointer">Restore or merge<input type="file" id="restore" accept=".json,application/json,text/plain" hidden></label></div>
+    <div class="small mute" id="expMsg" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h2>Send a backup to your PC</h2>
+    <p class="small mute" style="margin:6px 0 10px">When your phone and PC are on the same home Wi-Fi and the PC receiver is running: tap Save backup above and choose Save to Files, then open your PC's backup page and send that file.</p>
+    <label>PC address<input id="pcAddr" placeholder="for example 192.168.1.20" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <div class="row" style="margin-top:10px"><a class="ghost" id="pcOpen" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">Open PC backup page</a></div>
+    <div class="small mute" id="pcMsg" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h2>About this app</h2>
+    <p class="small mute" style="margin:6px 0 0">Works offline once it's on your Home Screen. Nothing you enter leaves this phone unless you save or send a backup.</p>
+    <div class="small mute" id="counts" style="margin-top:10px"></div>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Sections"><div>
+  <a href="#today" data-tab="today"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Today</a>
+  <a href="#food" data-tab="food"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 7h3"/></svg>Food</a>
+  <a href="#train" data-tab="train"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Train</a>
+  <a href="#tasks" data-tab="tasks"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Tasks</a>
+  <a href="#more" data-tab="more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16M7 16l4-5 3 3 5-7"/></svg>More</a>
+</div></nav>
+
+<div id="overlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"><div class="between" style="margin-bottom:12px"><h2 id="shTitle"></h2><button class="x" id="shClose" aria-label="Close">×</button></div><div id="shBody"></div></div></div>
+<div id="toast" class="toast" hidden role="status"><span id="toastT"></span><button id="toastU" hidden>Undo</button></div>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
