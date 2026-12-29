@@ -48,6 +48,8 @@ async function open(){
       async add(data){const d=doc(col+'/'+newId());await d.set(data);return d}}}
   function collection(path){if(!okPath(path,false))throw new TypeError('Bad list path: '+path);return query(path,[],null,null)}
 
+  /* many writes in one go (imports): [{path, data}] or [{path, del:true}] */
+  function setMany(list){const out=[];for(const e of list){if(!okPath(e.path,true))throw new TypeError('Bad item path: '+e.path);if(e.del&&!recs.has(e.path))continue;const r={path:e.path,data:e.del?null:clone(e.data),u:stamp(),del:!!e.del};recs.set(e.path,r);out.push(r)}if(!out.length)return Promise.resolve();notify();return persist(out)}
   /* whole-store helpers for backup, restore and merge */
   function exportAll(){return [...recs.values()].map(clone)}
   async function merge(list){let added=0,updated=0,skipped=0;const out=[];
@@ -56,7 +58,7 @@ async function open(){
       const cur=recs.get(r.path);if(cur&&cur.u>=u){skipped++;continue}
       if(cur&&!cur.del)updated++;else if(!del)added++;const n={path:r.path,data:clone(data),u,del};recs.set(r.path,n);out.push(n)}
     if(out.length){await persist(out);notify()}return{added,updated,skipped,changed:out.length}}
-  return{doc,collection,exportAll,merge,count:()=>[...recs.values()].filter(r=>!r.del).length};
+  return{doc,collection,exportAll,merge,setMany,count:()=>[...recs.values()].filter(r=>!r.del).length};
 }
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 self.LocalDB={open,newId};

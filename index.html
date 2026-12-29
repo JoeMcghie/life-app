@@ -29,9 +29,12 @@
     <div style="flex:1;display:flex;flex-direction:column;gap:10px" id="macros"></div>
   </div>
   <div class="grid3" id="tiles" style="margin-bottom:12px"></div>
+  <div class="card" id="tComing"></div>
   <div class="card" id="tTrain"></div>
   <div class="card" id="tWeight"></div>
   <div class="card"><div class="between"><h2>Due today</h2><a href="#tasks" class="small" style="color:var(--acci)">All tasks</a></div><div class="list" id="tTasks" style="margin-top:10px"></div></div>
+  <div class="card" id="tMoney" hidden></div>
+  <div class="card" id="tPlan" hidden></div>
 </section>
 
 <section id="v-food" hidden>
@@ -42,6 +45,7 @@
       <button class="icon" style="background:var(--card)" id="dNext" aria-label="Next day"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
   </div>
+  <div class="row" style="margin-bottom:12px"><a class="chip on" href="#food">Diary</a><a class="chip" href="#mealplan">Meal plan</a><a class="chip" href="#groceries">Groceries</a></div>
   <div class="card" id="dTotals"></div>
   <div class="card">
     <div class="between"><h2>Quick add</h2><select id="fMeal" aria-label="Meal" style="width:auto"></select></div>
@@ -90,6 +94,7 @@
 </section>
 
 <section id="v-tasks" hidden>
+  <a class="back" href="#more">More</a>
   <div class="top"><div><div class="sub" id="tkSub"></div><h1>Tasks</h1></div></div>
   <div class="card">
     <form id="tkForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
@@ -106,7 +111,8 @@
 </section>
 
 <section id="v-more" hidden>
-  <div class="top"><div><div class="sub">Claude, body, goals and backups</div><h1>More</h1></div></div>
+  <div class="top"><div><div class="sub">Everything else</div><h1>More</h1></div></div>
+  <div class="hgrid" id="hub" style="margin-bottom:12px"></div>
   <div class="card" id="claudeCard">
     <h2>Add from Claude</h2>
     <p class="small mute" style="margin:6px 0 10px">Ask Claude in chat to work out a meal, a workout, a weigh-in or tasks "for my Life System app". Copy the block it gives you, paste it here, check the preview, then add it.</p>
@@ -114,6 +120,10 @@
     <div class="row" style="margin-top:10px"><button class="ghost" id="cPreview">Preview</button><button class="btn" id="cAdd" hidden>Add all</button><button class="ghost" id="cClear" hidden>Clear</button></div>
     <div class="list" id="cList" style="margin-top:10px"></div>
   </div>
+</section>
+<section id="v-body" hidden>
+  <a class="back" href="#more">More</a>
+  <div class="top"><div><div class="sub">Weigh-ins, daily goals, backup and sync</div><h1>Body and data</h1></div></div>
   <div class="card">
     <h2>Weigh-in</h2>
     <form id="bForm" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px">
@@ -135,27 +145,99 @@
     <div class="row"><button class="btn" id="exp">Save backup</button><button class="ghost" id="expCopy">Copy backup</button><label class="ghost" style="display:inline-flex;align-items:center;color:var(--ink);font-size:14px;font-weight:600;cursor:pointer">Restore or merge<input type="file" id="restore" accept=".json,application/json,text/plain" hidden></label></div>
     <div class="small mute" id="expMsg" style="margin-top:8px"></div>
   </div>
-  <div class="card">
-    <h2>Send a backup to your PC</h2>
-    <p class="small mute" style="margin:6px 0 10px">When your phone and PC are on the same home Wi-Fi and the PC receiver is running: tap Save backup above and choose Save to Files, then open your PC's backup page and send that file.</p>
+  <div class="card" id="phoneSync">
+    <h2>Sync with your PC</h2>
+    <p class="small mute" style="margin:6px 0 8px">Your PC keeps a master copy that merges this phone with anything added on the PC. Each item keeps its newest change, so nothing newer is lost either way. On home Wi-Fi:</p>
+    <ol class="small" style="margin:0 0 10px;padding-left:20px">
+      <li>Tap <b>Save backup</b> above and choose <b>Save to Files</b>.</li>
+      <li>Open the PC page, pick that file and tap <b>Send and get merged copy</b>. Safari saves the merged copy to Files &gt; Downloads.</li>
+      <li>Tap <b>Restore or merge</b> above and pick <b>life-master</b> from Downloads.</li>
+    </ol>
     <label>PC address<input id="pcAddr" placeholder="for example 192.168.1.20" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <div class="row" style="margin-top:10px"><a class="ghost" id="pcOpen" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">Open PC backup page</a></div>
+    <div class="row" style="margin-top:10px"><a class="ghost" id="pcOpen" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">Open PC page</a></div>
     <div class="small mute" id="pcMsg" style="margin-top:8px"></div>
+  </div>
+  <div class="card" id="pcSyncCard" hidden>
+    <h2>Sync on this PC</h2>
+    <p class="small mute" style="margin:6px 0 10px">When this app is open on the PC that runs the backup receiver, it merges with the master copy by itself each time it opens, and whenever you tap Sync now.</p>
+    <label>Sync code (shown by the PC setup)<input id="pcCode" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <div class="row" style="margin-top:10px"><button class="btn" id="pcSyncNow">Sync now</button></div>
+    <div class="small mute" id="pcSyncMsg" style="margin-top:8px"></div>
   </div>
   <div class="card">
     <h2>About this app</h2>
     <p class="small mute" style="margin:6px 0 0">Works offline once it's on your Home Screen. Nothing you enter leaves this phone unless you save or send a backup.</p>
     <div class="small mute" id="counts" style="margin-top:10px"></div>
   </div>
+</section><section id="v-mealplan" hidden>
+  <a class="back" href="#food">Food</a>
+  <div class="top"><div><div class="sub" id="mpSub"></div><h1>Meal plan</h1></div><button class="icon fab" data-add="mealplan" aria-label="Add to Meal plan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="row" style="margin-bottom:12px"><button class="chip on" data-mpw="0">This week</button><button class="chip" data-mpw="1">Next week</button></div><div id="mpBody"></div>
 </section>
+<section id="v-groceries" hidden>
+  <a class="back" href="#food">Food</a>
+  <div class="top"><div><div class="sub" id="grSub"></div><h1>Groceries</h1></div></div>
+  <div class="row" id="grStores" style="margin-bottom:10px"></div><div class="card" style="padding:12px 16px"><form id="grForm" class="row" style="flex-wrap:nowrap"><input id="grAdd" placeholder="Add an item" aria-label="Add an item" autocomplete="off" style="flex:1"><button class="btn">Add</button></form></div><div id="grList"></div>
+</section>
+<section id="v-bills" hidden>
+  <a class="back" href="#more">More</a>
+  <div class="top"><div><div class="sub">Home and admin</div><h1>Bills</h1></div><button class="icon fab" data-add="bills" aria-label="Add to Bills"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div id="blBody"></div>
+</section>
+<section id="v-dates" hidden>
+  <a class="back" href="#more">More</a>
+  <div class="top"><div><div class="sub">Home and admin</div><h1>Dates and renewals</h1></div><button class="icon fab" data-add="dates" aria-label="Add to Dates and renewals"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="row" id="dtChips" style="margin-bottom:12px"></div><div id="dtBody"></div>
+</section>
+<section id="v-assets" hidden>
+  <a class="back" href="#more">More</a>
+  <div class="top"><div><div class="sub">Home and admin</div><h1>Assets</h1></div><button class="icon fab" data-add="assets" aria-label="Add to Assets"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div id="asBody"></div>
+</section>
+<section id="v-projects" hidden>
+  <a class="back" href="#more">More</a>
+  <div class="top"><div><div class="sub" id="pjSub"></div><h1>Projects</h1></div><button class="icon fab" data-add="projects" aria-label="Add to Projects"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="row" id="pjChips" style="margin-bottom:12px"></div><div id="pjBody"></div>
+</section>
+<section id="v-money" hidden>
+  
+  <div class="top"><div><div class="sub" id="mnSub"></div><h1>Money</h1></div></div>
+  <div class="row" style="margin-bottom:12px"><a class="chip" href="#import">Import CSV</a><a class="chip" href="#review">Transactions</a><a class="chip" href="#networth">Net worth</a><a class="chip" href="#shares">Shares</a><a class="chip" href="#tax">Tax</a></div><div id="mnBody"></div>
+</section>
+<section id="v-import" hidden>
+  <a class="back" href="#money">Money</a>
+  <div class="top"><div><div class="sub">Money · import</div><h1>Bank CSV</h1></div></div>
+  <div class="card"><h2>1. Choose the file</h2><p class="small mute" style="margin:6px 0 10px">Download a CSV from your bank's website, then pick it here. For a card statement photo, send it to Claude in chat and paste the block it gives you on More.</p><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Choose CSV file<input type="file" id="imFile" accept=".csv,text/csv,text/plain" hidden></label></div><div id="imBody"></div>
+</section>
+<section id="v-review" hidden>
+  <a class="back" href="#money">Money</a>
+  <div class="top"><div><div class="sub" id="rvSub"></div><h1>Transactions</h1></div></div>
+  <div id="rvBody"></div>
+</section>
+<section id="v-networth" hidden>
+  <a class="back" href="#money">Money</a>
+  <div class="top"><div><div class="sub">Money · month end</div><h1>Net worth</h1></div></div>
+  <div id="nwBody"></div>
+</section>
+<section id="v-shares" hidden>
+  <a class="back" href="#money">Money</a>
+  <div class="top"><div><div class="sub" id="shrSub"></div><h1>Shares</h1></div></div>
+  <div id="shrBody"></div>
+</section>
+<section id="v-tax" hidden>
+  <a class="back" href="#money">Money</a>
+  <div class="top"><div><div class="sub" id="txSub"></div><h1>Tax</h1></div></div>
+  <div class="row" id="taxChips" style="margin-bottom:12px"></div><div id="taxBody"></div>
+</section>
+
 </main>
 
 <nav class="tabs" aria-label="Sections"><div>
   <a href="#today" data-tab="today"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Today</a>
   <a href="#food" data-tab="food"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 7h3"/></svg>Food</a>
   <a href="#train" data-tab="train"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Train</a>
-  <a href="#tasks" data-tab="tasks"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Tasks</a>
-  <a href="#more" data-tab="more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16M7 16l4-5 3 3 5-7"/></svg>More</a>
+  <a href="#money" data-tab="money"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Money</a>
+  <a href="#more" data-tab="more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>More</a>
 </div></nav>
 
 <div id="overlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"><div class="between" style="margin-bottom:12px"><h2 id="shTitle"></h2><button class="x" id="shClose" aria-label="Close">×</button></div><div id="shBody"></div></div></div>
@@ -163,6 +245,7 @@
 
 <script src="db.js"></script>
 <script src="app.js"></script>
+<script src="more.js"></script>
 
 </body>
 </html>

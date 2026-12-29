@@ -51,8 +51,9 @@ function form(title,fields,onSave,extra){
 function confirmBox(title,msg,yes,onYes){sheet(title,`<p style="margin:0 0 14px">${esc(msg)}</p><div class="row"><button class="btn" id="cfY">${esc(yes)}</button><button class="ghost" id="cfN">Cancel</button></div>`,b=>{b.querySelector('#cfY').onclick=async()=>{closeSheet();await onYes()};b.querySelector('#cfN').onclick=closeSheet})}
 
 /* ---------- routing ---------- */
-const TABS=['today','food','train','tasks','more'];
-function route(){const h=location.hash.slice(1);S.tab=TABS.includes(h)?h:'today';for(const t of TABS)$('#v-'+t).hidden=t!==S.tab;document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.tab===S.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+const VIEWS={today:'today',food:'food',train:'train',money:'money',more:'more',tasks:'more',body:'more',mealplan:'food',groceries:'food',bills:'more',dates:'more',assets:'more',projects:'more',import:'money',review:'money',networth:'money',shares:'money',tax:'money'};
+function route(){const h=location.hash.slice(1);S.view=VIEWS[h]?h:'today';S.tab=VIEWS[S.view];for(const v in VIEWS){const el=$('#v-'+v);if(el)el.hidden=v!==S.view}document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.tab===S.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);for(const f of hooks.route)try{f(S.view)}catch(e){console.error(e)}}
+const hooks={render:[],start:[],route:[]};
 addEventListener('hashchange',route);
 
 /* ---------- data ---------- */
@@ -299,7 +300,9 @@ function daysSince(iso){return iso?Math.floor((Date.now()-Date.parse(iso))/864e5
 function renderBackup(){const last=S.device?.lastBackup,d=daysSince(last);
   $('#bkStatus').innerHTML=last?`Last backup: <b>${esc(new Date(last).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</b>`:'<b>No backup saved yet.</b>';
   const b=$('#banner');if(S.tab==='today'&&(d==null?S.tasks.length+S.foods.size+S.body.length>0:d>=7)){b.innerHTML=`${d==null?'You have no backup yet.':`Your last backup was ${d} days ago.`} <a href="#more" style="color:inherit;font-weight:700">Save one</a>`;b.hidden=false}else b.hidden=true;
-  const a=(S.device?.pcAddr||'');if(document.activeElement!==$('#pcAddr'))$('#pcAddr').value=a;updatePcLink()}
+  const a=(S.device?.pcAddr||'');if(document.activeElement!==$('#pcAddr'))$('#pcAddr').value=a;updatePcLink();
+  if(document.activeElement!==$('#pcCode'))$('#pcCode').value=S.device?.pcCode||'';
+  const ls=S.device?.lastPcSync;if(!$('#pcSyncMsg').dataset.busy)$('#pcSyncMsg').textContent=ls?'Last synced with this PC: '+new Date(ls).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not synced on this PC yet.'}
 async function markBackup(){try{await db.doc('settings/device').set({...(S.device||{}),lastBackup:new Date().toISOString()})}catch(e){}}
 $('#exp').onclick=async()=>{const m=$('#expMsg');const g=backupJSON();const name=`life-backup-${stampName()}.json`;
   try{const file=new File([g.json],name,{type:'application/json'});
@@ -317,9 +320,26 @@ $('#restore').onchange=async e=>{const file=e.target.files[0];e.target.value='';
     try{const r=await db.merge(list.filter(x=>x.path!=='settings/device'));m.textContent=`Done: ${r.added} added, ${r.updated} updated, ${r.skipped} already up to date.`}catch(err){m.textContent='The merge did not finish. Nothing was lost; try again.';console.error(err)}})};
 /* PC address */
 function pcUrl(){const v=($('#pcAddr').value||'').trim().replace(/^https?:\/\//i,'').replace(/\/.*$/,'');if(!v||!/^[A-Za-z0-9.\-]+(:\d{1,5})?$/.test(v))return null;return 'http://'+v+(v.includes(':')?'':':8765')+'/'}
-function updatePcLink(){const u=pcUrl(),a=$('#pcOpen');if(u){a.href=u;a.removeAttribute('aria-disabled');$('#pcMsg').textContent='Opens '+u}else{a.href='#more';a.setAttribute('aria-disabled','true');$('#pcMsg').textContent='Enter the address shown by the PC setup script.'}}
+function updatePcLink(){const u=pcUrl(),a=$('#pcOpen');if(u){a.href=u;a.removeAttribute('aria-disabled');$('#pcMsg').textContent='Opens '+u}else{a.href='#body';a.setAttribute('aria-disabled','true');$('#pcMsg').textContent='Enter the address shown by the PC setup script.'}}
 $('#pcAddr').addEventListener('input',updatePcLink);
 $('#pcAddr').addEventListener('change',async()=>{const v=$('#pcAddr').value.trim();try{await db.doc('settings/device').set({...(S.device||{}),pcAddr:v})}catch(e){}});
+
+/* PC sync: the app open in Chrome or Edge on the PC talks to the receiver on the same PC */
+const isPhone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+$('#pcSyncCard').hidden=isPhone;
+async function saveDevice(patch){try{await db.doc('settings/device').set({...(S.device||{}),...patch})}catch(e){}}
+$('#pcCode').addEventListener('change',()=>saveDevice({pcCode:$('#pcCode').value.trim()}));
+async function pcSync(quiet){const code=($('#pcCode').value||S.device?.pcCode||'').trim();const m=$('#pcSyncMsg');
+  if(!code){if(!quiet)m.textContent='Enter the sync code first.';return}
+  m.dataset.busy='1';m.textContent='Syncing with this PC…';
+  try{const r=await fetch('http://localhost:8765/sync?code='+encodeURIComponent(code),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:backupJSON().json});
+    const text=await r.text();if(!r.ok){let e='';try{e=JSON.parse(text).error}catch{}throw new Error(e||('The receiver said '+r.status))}
+    const list=readBackup(text);if(!list)throw new Error('The receiver sent something unexpected.');
+    const res=await db.merge(list.filter(x=>x.path!=='settings/device'));await saveDevice({pcCode:code,lastPcSync:new Date().toISOString(),lastBackup:new Date().toISOString()});
+    m.textContent=`Synced: ${res.added} added and ${res.updated} updated here, and the master copy is up to date.`}
+  catch(e){m.textContent=(e&&e.message&&!/fetch|network|load/i.test(e.message))?e.message:"Couldn't reach the receiver on this PC. Check it's running, and allow access if the browser asks about devices on your local network."}
+  finally{delete m.dataset.busy}}
+$('#pcSyncNow').onclick=()=>pcSync(false);
 
 /* ---------- add from Claude ---------- */
 let pasted=[];
@@ -355,15 +375,17 @@ $('#cAdd').onclick=async()=>{const now=new Date().toISOString();let n=0;
   catch(e){fail(e);pasted=pasted.slice(n);renderPasted()}};
 
 /* ---------- boot ---------- */
-function renderAll(){renderToday();renderDiary();renderTrain();renderTasks();renderBody();renderMore();renderBackup()}
+function renderAll(){renderToday();renderDiary();renderTrain();renderTasks();renderBody();renderMore();renderBackup();for(const f of hooks.render)try{f()}catch(e){console.error(e)}}
 async function start(){
   route();renderResults();renderGoals();
   try{db=await LocalDB.open()}catch(e){$('#banner').textContent="This phone's browser storage isn't available, so nothing can be saved. Private Browsing turns it off.";$('#banner').hidden=false;return}
-  if(!S.deviceChecked){S.deviceChecked=true;const s=await db.doc('settings/device').get();if(!s.exists||!s.data().id)await db.doc('settings/device').set({...(s.data()||{}),id:newId(),createdAt:new Date().toISOString()})}
+  if(!S.deviceChecked){S.deviceChecked=true;const s=await db.doc('settings/device').get();if(!s.exists||!s.data().id)await db.doc('settings/device').set({...(s.data()||{}),id:newId(),createdAt:new Date().toISOString()});S.device=(await db.doc('settings/device').get()).data()}
   try{if(navigator.storage?.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist()}catch(e){}
-  subscribeAll();renderAll();
+  subscribeAll();for(const f of hooks.start)try{f()}catch(e){console.error(e)}renderAll();
+  if(!isPhone&&S.device?.pcCode)setTimeout(()=>pcSync(true),800);
 }
 addEventListener('hashchange',()=>{if(db)renderBackup()});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-start();
+window.L={$,esc,pad,ymd,pd,addDays,addMonths,today,nowHM,newId,r1,num,fmt,longDate,shortDate,NUT,MEALS,AREAS,S,toast,fail,sheet,closeSheet,form,confirmBox,get db(){return db},addEntry,defaultMeal,foodLine,calc,taskRow,taskSort,nextDue,hooks,renderAll};
+setTimeout(start,0);
 }
