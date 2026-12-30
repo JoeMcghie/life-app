@@ -8,6 +8,7 @@ Files
 - index.html, app.css, app.js, db.js: the app and its core screens
 - more.js: meal plan, groceries, bills, dates, assets, money and projects (loads after app.js)
 - body.js: the Body page (weight graph, body fat from neck and navel tape, waist)
+- drive.js: Google Drive sync through the Apps Script in drive/Code.gs (Sync button in the bottom bar)
 - sw.js: offline support. Change VERSION in sw.js whenever the app files change.
 - manifest.webmanifest, icons/: Home Screen name and icons
 - CLAUDE-FORMAT.md: the block format for More > Add from Claude

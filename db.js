@@ -58,7 +58,9 @@ async function open(){
       const cur=recs.get(r.path);if(cur&&cur.u>=u){skipped++;continue}
       if(cur&&!cur.del)updated++;else if(!del)added++;const n={path:r.path,data:clone(data),u,del};recs.set(r.path,n);out.push(n)}
     if(out.length){await persist(out);notify()}return{added,updated,skipped,changed:out.length}}
-  return{doc,collection,exportAll,merge,setMany,count:()=>[...recs.values()].filter(r=>!r.del).length};
+  function since(u){const o=[];for(const r of recs.values())if(r.u>u)o.push(clone(r));return o}
+  function watch(fn){listeners.add(fn);return()=>listeners.delete(fn)}
+  return{doc,collection,exportAll,merge,setMany,since,watch,count:()=>[...recs.values()].filter(r=>!r.del).length};
 }
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 self.LocalDB={open,newId};

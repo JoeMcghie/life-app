@@ -147,8 +147,9 @@
     <div class="row"><button class="btn" id="exp">Save backup</button><button class="ghost" id="expCopy">Copy backup</button><label class="ghost" style="display:inline-flex;align-items:center;color:var(--ink);font-size:14px;font-weight:600;cursor:pointer">Restore or merge<input type="file" id="restore" accept=".json,application/json,text/plain" hidden></label></div>
     <div class="small mute" id="expMsg" style="margin-top:8px"></div>
   </div>
+  <div class="card" id="driveCard"></div>
   <div class="card" id="phoneSync">
-    <h2>Sync with your PC</h2>
+    <h2>Sync with your PC over Wi-Fi</h2>
     <p class="small mute" style="margin:6px 0 8px">Your PC keeps a master copy that merges this phone with anything added on the PC. Each item keeps its newest change, so nothing newer is lost either way. On home Wi-Fi:</p>
     <ol class="small" style="margin:0 0 10px;padding-left:20px">
       <li>Tap <b>Save backup</b> above and choose <b>Save to Files</b>.</li>
@@ -240,6 +241,7 @@
   <a href="#train" data-tab="train"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Train</a>
   <a href="#money" data-tab="money"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Money</a>
   <a href="#more" data-tab="more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>More</a>
+  <button id="syncBtn" class="syncb" data-st="off" aria-label="Sync"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg><span>Sync</span></button>
 </div></nav>
 
 <div id="overlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"><div class="between" style="margin-bottom:12px"><h2 id="shTitle"></h2><button class="x" id="shClose" aria-label="Close">×</button></div><div id="shBody"></div></div></div>
@@ -249,6 +251,7 @@
 <script src="app.js"></script>
 <script src="more.js"></script>
 <script src="body.js"></script>
+<script src="drive.js"></script>
 
 </body>
 </html>
