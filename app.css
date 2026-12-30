@@ -102,3 +102,39 @@ pre.method{white-space:pre-wrap;font:14px/1.5 inherit;margin:0}
 .syncb[data-st=ok]{color:var(--good)}.syncb[data-st=err]{color:var(--warn)}.syncb[data-st=offline]{color:var(--mute)}
 .syncb[data-st=busy] svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .syncb[data-st=err]::after{content:"";position:absolute;top:8px;right:calc(50% - 15px);width:8px;height:8px;border-radius:4px;background:var(--warn)}
+
+/* v2.5 workout: fixed top, compact sets, timer, Finish at the bottom */
+#v-train.live{padding-bottom:64px}
+#v-train.live #trHead{position:sticky;top:0;z-index:4;background:var(--bg);margin:calc(-16px - env(safe-area-inset-top)) -16px 0;padding:calc(10px + env(safe-area-inset-top)) 16px 4px;box-shadow:0 10px 12px -12px rgba(0,0,0,.6)}
+#v-train.live .top{margin-bottom:8px}#v-train.live h1{font-size:26px}
+.wotop{margin-bottom:10px;padding:14px 16px}.wotop .prog{margin:0 0 8px}
+.woname{font-size:21px;margin-top:2px;line-height:1.15;min-width:0}
+.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sc{background:var(--card2);border-radius:10px;padding:2px 2px 2px 8px;font-size:13px;display:inline-flex;gap:5px;align-items:center;min-height:30px}.sc b{font-weight:700;font-variant-numeric:tabular-nums}
+.sc .xx{color:var(--mute);font-size:16px;width:28px;height:28px;border-radius:8px}
+.wotop .logrow{margin-top:10px}
+.rest{margin-top:8px;padding:6px 8px 8px 12px}#restT{font-size:20px;font-weight:700;color:var(--train)}#restSkip{min-height:34px}
+.timer{display:flex;flex-direction:column;gap:10px;margin-top:10px;background:var(--card2);border-radius:16px;padding:10px 12px}
+.timer .t{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}
+.timer .tval{background:none;padding:0 4px;min-height:44px}
+.timer .trow{display:flex;align-items:center;gap:6px;margin-top:2px}
+.timer .tadj{min-height:40px;min-width:52px;padding:0 6px;font-size:14px}
+.timer .tgo{min-width:96px;min-height:54px;font-size:17px}
+.timer.over{box-shadow:0 0 0 2px var(--train) inset}
+.item.cur{box-shadow:0 0 0 1px var(--line) inset}.okd{color:var(--good);font-weight:700}
+.wofoot{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:4;background:linear-gradient(rgba(0,0,0,0),var(--bg) 35%);padding:18px 16px 8px;pointer-events:none}
+.wofoot .in{max-width:568px;margin:0 auto;display:flex;gap:8px;pointer-events:auto}
+/* v2.5 recipes and scanner */
+.star{color:var(--warn);font-size:20px;width:36px;min-height:40px;flex:none;text-align:center}.star.big{font-size:28px;width:48px;min-height:48px}
+.rcrow{padding:6px 6px 6px 2px}
+.method-list{margin:8px 0 0;padding-left:20px;line-height:1.6}.method-list li{margin-bottom:4px}
+.stick{position:sticky;top:0;z-index:4;background:var(--bg);margin:calc(-16px - env(safe-area-inset-top)) -16px 0;padding:calc(10px + env(safe-area-inset-top)) 16px 4px;box-shadow:0 10px 12px -12px rgba(0,0,0,.6)}
+.ingg{width:74px;min-height:40px;text-align:right;flex:none}
+.cam{position:relative;height:min(58vh,440px);border-radius:22px;overflow:hidden;background:#0b0d10}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .box{position:absolute;left:10%;right:10%;top:34%;height:28%;border:3px solid var(--acc);border-radius:16px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)}
+.cam .line{position:absolute;left:14%;right:14%;top:48%;height:2px;background:var(--bad);opacity:.8;animation:scanl 1.6s ease-in-out infinite alternate}
+@keyframes scanl{from{transform:translateY(-34px)}to{transform:translateY(34px)}}
+.cam .msg{position:absolute;left:12px;right:12px;bottom:16px;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.scform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.scform .full{grid-column:1/-1}
