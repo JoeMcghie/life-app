@@ -243,13 +243,16 @@ function renderTrain(){
     $('#trTemplates').innerHTML=S.templates.length?S.templates.map(t=>`<div class="item"><div class="grow"><div style="font-weight:600">${esc(t.name)}</div><div class="tiny mute">${(t.items||[]).length} exercises</div></div><button class="ghost" data-tpdel="${esc(t.id)}" aria-label="Delete template ${esc(t.name)}" style="min-height:40px">Delete</button><button class="btn" data-tpl="${esc(t.id)}" style="min-height:40px">Start</button></div>`).join(''):'<div class="empty">No templates yet. Start an empty session, then save it as a template from Recent sessions.</div>';
     const wd=weekDays(),dd=new Set(S.workouts.filter(w=>w.status==='done').map(w=>w.date)),t=today();
     $('#trWeek').innerHTML=wd.map(d=>`<span class="${dd.has(d)?'on':''} ${d===t?'now':''}">${'MTWTFSS'[(pd(d).getDay()+6)%7]}</span>`).join('');
-    const rec=S.workouts.filter(w=>w.status==='done').slice(0,12);
-    $('#trRecent').innerHTML=rec.length?rec.map(w=>{const st=woStats(w);return `<div class="item" style="flex-wrap:wrap"><div class="grow"><div style="font-weight:600">${esc(w.name||'Session')} ${w.source==='claude'?'<span class="tag claude">Claude</span>':''}</div><div class="tiny mute">${esc(shortDate(w.date))} · ${st.sets} set${st.sets===1?'':'s'} · ${fmt(st.vol)} kg lifted</div></div><button class="ghost" data-rep="${esc(w.id)}" style="min-height:40px">Repeat</button><button class="ghost" data-mktpl="${esc(w.id)}" style="min-height:40px">Save as template</button></div>`}).join(''):'<div class="empty">No sessions yet.</div>';
+    const rec=S.workouts.filter(w=>w.status==='done').slice(0,12),open=localStorage.getItem('trRecOpen')==='1',line=w=>{const st=woStats(w);return `${esc(shortDate(w.date))} · ${st.sets} set${st.sets===1?'':'s'}${st.vol?` · ${fmt(st.vol)} kg lifted`:''}`};
+    $('#trRecT').textContent=`Recent sessions${rec.length?' · '+rec.length:''}`;$('#trRecH').setAttribute('aria-expanded',open);$('#trRecent').hidden=!open;
+    $('#trRecLast').textContent=!open&&rec.length?`Last: ${rec[0].name||'Session'} · ${shortDate(rec[0].date)}`:(!rec.length?'No sessions yet.':'');
+    $('#trRecent').innerHTML=rec.map(w=>`<div class="rrow"><div style="font-weight:600">${esc(w.name||'Session')} ${w.source==='claude'?'<span class="tag claude">Claude</span>':''}</div><div class="tiny mute">${line(w)}</div><div class="row"><button class="ghost" data-rep="${esc(w.id)}" style="min-height:38px">Repeat</button><button class="ghost" data-mktpl="${esc(w.id)}" style="min-height:38px">Save as template</button></div></div>`).join('');
   }
 }
 function itemsFrom(src,useLast){return (src||[]).map(i=>{const l=useLast&&i.done?.length?i.done[i.done.length-1]:null;const o={exId:i.exId||'',name:i.name,unit:i.unit||'reps',sets:i.sets||(i.done?.length)||3,min:i.min||null,max:i.max||null,rest:i.rest||90,kg:l?+l.kg||0:(i.kg||0),done:[]};if(+i.tgt>0)o.tgt=+i.tgt;return o})}
 async function startWorkout(name,items){if(active()){location.hash='train';return}
   const id=newId();try{await db.doc('workouts/'+id).set({date:today(),name:name||'Session',status:'active',startedAt:new Date().toISOString(),items,cur:0,source:'app'});location.hash='train'}catch(e){fail(e)}}
+$('#trRecH').onclick=()=>{localStorage.setItem('trRecOpen',localStorage.getItem('trRecOpen')==='1'?'0':'1');renderTrain()};
 $('#trEmpty').onclick=()=>form('Empty session',[['name','Session name','text','Session',{full:true}]],v=>{startWorkout(v.name||'Session',[])});
 $('#trIdle').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tpl){const t=S.templates.find(x=>x.id===d.tpl);if(t)startWorkout(t.name,itemsFrom(t.items,false))}
