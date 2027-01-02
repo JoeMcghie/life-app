@@ -11,6 +11,7 @@ Files
 - drive.js: Google Drive sync through the Apps Script in drive/Code.gs (Sync button in the bottom bar)
 - recipes.js: Recipes (list, favourites, recipe page, new and edit recipe) and recipe blocks from Claude
 - scan.js: barcode scanner (camera, saved foods first, then Open Food Facts by barcode number only)
+- minerals.js and minerals-pack.js: the Fill in minerals button in Goals and data, with estimated iron, calcium, potassium and magnesium per 100 g for the foods that came from LS Data
 - vendor/zxing.min.js: ZXing barcode reader (Apache 2.0, licence in vendor/zxing-LICENSE.txt), used where the phone has no built-in detector
 - sw.js: offline support. Change VERSION in sw.js whenever the app files change.
 - manifest.webmanifest, icons/: Home Screen name and icons
