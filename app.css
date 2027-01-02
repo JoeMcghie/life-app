@@ -147,3 +147,15 @@ pre.method{white-space:pre-wrap;font:14px/1.5 inherit;margin:0}
 .colh{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;text-align:start}.colh h2{margin:0}.colh .chev{color:var(--mute);font-size:18px;transition:transform .2s}.colh[aria-expanded=true] .chev{transform:rotate(90deg)}
 .rrow{background:var(--card2);border-radius:12px;padding:10px 12px}.rrow .row{margin-top:8px;gap:8px}
 label.ingc{display:flex;flex-direction:row;gap:10px;align-items:center;background:var(--card2);border-radius:12px;padding:8px 10px;min-height:44px;margin:0;color:var(--ink);font-size:14px}label.ingc input{width:22px;min-height:22px;height:22px;flex:none;margin:0}label.ingc .grow{flex:1}label.ingc .am{text-align:right;flex:none;max-width:100px;color:var(--mute)}
+
+/* v2.7 grocery costs, meal plan days, screen on */
+.gl4{grid-template-columns:auto minmax(0,1fr) auto auto}.gl4 .ctl{grid-column:2/5}
+.cost{width:84px;flex:none;display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:0 8px;min-height:38px;color:var(--mute);font-size:14px;margin:0}.item .cost{width:78px}
+.cost input{border:0;background:transparent;min-height:36px;width:100%;padding:0 0 0 4px;font-size:14px;font-weight:600;margin:0;color:var(--ink)}.cost:focus-within{box-shadow:0 0 0 2px var(--acc)}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tot div{background:var(--card2);border-radius:12px;padding:8px 12px}.tot b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.mday h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 4px;font-size:16px}.mday.now h3>span:first-child{color:var(--acci)}
+.mmeal{margin-top:8px}.mmeal .mh{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.mmeal .mh button{font-size:13px;font-weight:600;color:var(--acci);text-transform:none;letter-spacing:0;min-height:36px;padding:0 6px}
+.mit{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:10px;padding:6px 10px;margin-top:4px;min-height:42px;font-size:14px;width:100%;text-align:start}.mit.l{box-shadow:0 0 0 1px var(--good) inset}.mit .grow{flex:1;min-width:0}.mit .k{color:var(--mute);font-size:13px;flex:none}
+label.pk{display:flex;gap:10px;align-items:center;background:var(--card2);border-radius:12px;padding:8px 10px;min-height:48px;margin:4px 0 0;color:var(--ink);font-size:14px}label.pk input[type=checkbox]{width:22px;min-height:22px;height:22px;flex:none;margin:0}label.pk .grow{flex:1;min-width:0}label.pk .step .sv{display:inline-flex;align-items:center;justify-content:center}
+.awake{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--good);background:var(--x3);border-radius:10px;padding:3px 8px;margin-top:4px;min-height:26px;white-space:nowrap}.awake.off{color:var(--mute);background:var(--card2)}
