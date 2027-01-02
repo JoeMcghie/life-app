@@ -16,7 +16,7 @@ const g0=n=>fmt(n,n<10?1:0);
 function methodSteps(m){if(Array.isArray(m))return m.map(x=>String(x||'').trim()).filter(Boolean);return String(m||'').split(/\r?\n/).map(x=>x.replace(/^\s*(\d+[.)]|[-•*])\s*/,'').trim()).filter(Boolean)}
 const words=q=>q.toLowerCase().split(/\s+/).filter(Boolean);
 function totals(ings){const t={};for(const k of NUT)t[k]=0;let g=0;const miss=[];const lg=legacy();
-  for(const i of ings){const f=foodFor(i,lg),gr=+i.grams||0;g+=gr;if(!f||!f.per100){miss.push(i.name||'Ingredient');continue}for(const k of NUT)t[k]+=(+f.per100[k]||0)*gr/100}return{t,g,miss}}
+  for(const i of ings){const f=foodFor(i,lg),gr=+i.grams||0;g+=gr;if(!f||!f.per100){miss.push(i.name||'Ingredient');continue}for(const k of NUT){if(L.MIN.includes(k)&&(f.per100[k]==null||f.per100[k]==='')){t['_no_'+k]=1;continue}t[k]+=(+f.per100[k]||0)*gr/100}}return{t,g,miss}}
 const goRecipe=id=>{R.cur=id;sessionStorage.setItem('rcCur',id);if(location.hash==='#recipe')renderView();else location.hash='recipe'};
 
 /* ---------- list ---------- */
@@ -110,7 +110,7 @@ async function saveDraft(){const ed=R.ed,name=(ed.name||'').trim(),sv=+ed.servin
   const ings=ed.ings.filter(i=>+i.grams>0);if(!ings.length){toast('Add at least one ingredient with grams.');return}
   const dup=recipes().find(f=>f.id!==ed.id&&!f.archived&&(f.name||'').toLowerCase()===name.toLowerCase());if(dup){toast('You already have a recipe called that. Change the name, or edit that one.');return}
   try{const id=await writeRecipe({id:ed.id,name,servings:sv,ings,method:methodSteps(ed.method).join('\n'),notes:(ed.notes||'').trim(),source:'app'});R.ed=null;toast('Recipe saved');goRecipe(id)}catch(e){fail(e)}}
-async function writeRecipe({id,name,servings,ings,method,notes,source}){const {t,g}=totals(ings);const per100={};for(const k of NUT)per100[k]=g?(k==='sodium'?Math.round(t[k]/g*100):r1(t[k]/g*100)):0;
+async function writeRecipe({id,name,servings,ings,method,notes,source}){const {t,g}=totals(ings);const per100={};for(const k of NUT){if(L.MIN.includes(k)&&(t['_no_'+k]||!g))continue;per100[k]=g?(['sodium','potassium','calcium','magnesium'].includes(k)?Math.round(t[k]/g*100):r1(t[k]/g*100)):0}
   const old=id?S.foods.get(id):null,base=old?{...old}:{createdAt:now(),source};delete base.id;
   const data={...base,name,brand:'',serveName:'serve',serveG:r1(g/servings),per100,kind:'recipe',servings,totalGrams:r1(g),ingredients:ings.map(i=>({foodId:i.foodId||'',foodLegacyId:i.foodLegacyId||'',name:i.name,grams:+i.grams||0,amountText:i.amountText||'',notes:i.notes||''})),method,notes,updatedAt:now()};
   const nid=id||newId();await db().doc('foods/'+nid).set(data);return nid}
@@ -121,7 +121,7 @@ const str=(v,n=200)=>typeof v==='string'?v.trim().slice(0,n):'';
 function findFood(name,brand){const n=name.toLowerCase(),b=(brand||'').toLowerCase();const c=[...S.foods.values()].filter(f=>f.kind!=='recipe'&&(f.name||'').toLowerCase()===n);
   return c.find(f=>b&&(f.brand||'').toLowerCase()===b&&!f.archived)||c.find(f=>!f.archived&&(!b||!(f.brand||'')))||c.find(f=>!f.archived)||c[0]||null}
 L.parseRecipe=it=>{const name=str(it?.name,120);const sv=nn(it?.serves??it?.servings);if(!name||!(sv>0))return null;
-  const ings=(Array.isArray(it.ingredients)?it.ingredients:[]).slice(0,60).map(x=>{const per=x&&typeof x.per100==='object'&&x.per100?(()=>{const p={};for(const k of NUT)p[k]=nn(x.per100[k])??0;return p})():null;return{name:str(x?.name,120),brand:str(x?.brand,80),grams:nn(x?.grams)??0,amountText:str(x?.amount,60),per100:per}}).filter(x=>x.name&&x.grams>0);
+  const ings=(Array.isArray(it.ingredients)?it.ingredients:[]).slice(0,60).map(x=>{const per=x&&typeof x.per100==='object'&&x.per100?(()=>{const p={};for(const k of NUT){const v=nn(x.per100[k]);if(L.MIN.includes(k)){if(v!=null)p[k]=v}else p[k]=v??0}return p})():null;return{name:str(x?.name,120),brand:str(x?.brand,80),grams:nn(x?.grams)??0,amountText:str(x?.amount,60),per100:per}}).filter(x=>x.name&&x.grams>0);
   if(!ings.length)return null;const method=methodSteps(Array.isArray(it.method)?it.method.slice(0,40).map(s=>str(s,400)):str(it.method,6000)).join('\n');
   const known=ings.filter(i=>findFood(i.name,i.brand)).length,newF=ings.filter(i=>!findFood(i.name,i.brand)&&i.per100).length,miss=ings.filter(i=>!findFood(i.name,i.brand)&&!i.per100).map(i=>i.name);
   const upd=recipes().some(f=>(f.name||'').toLowerCase()===name.toLowerCase());

@@ -159,3 +159,8 @@ label.ingc{display:flex;flex-direction:row;gap:10px;align-items:center;backgroun
 .mit{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:10px;padding:6px 10px;margin-top:4px;min-height:42px;font-size:14px;width:100%;text-align:start}.mit.l{box-shadow:0 0 0 1px var(--good) inset}.mit .grow{flex:1;min-width:0}.mit .k{color:var(--mute);font-size:13px;flex:none}
 label.pk{display:flex;gap:10px;align-items:center;background:var(--card2);border-radius:12px;padding:8px 10px;min-height:48px;margin:4px 0 0;color:var(--ink);font-size:14px}label.pk input[type=checkbox]{width:22px;min-height:22px;height:22px;flex:none;margin:0}label.pk .grow{flex:1;min-width:0}label.pk .step .sv{display:inline-flex;align-items:center;justify-content:center}
 .awake{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--good);background:var(--x3);border-radius:10px;padding:3px 8px;margin-top:4px;min-height:26px;white-space:nowrap}.awake.off{color:var(--mute);background:var(--card2)}
+
+/* v2.8 minerals, notes, fitness */
+.mins .mr{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:center;margin-top:8px;font-size:14px}.mins .mr .bar,.mins .mr .bar>i{height:8px;margin:0}.mins .mr .v{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.nt{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:12px;padding:10px 6px 10px 12px}.nt .grow{flex:1;min-width:0;text-align:start}.nt.done .txt{color:var(--mute);text-decoration:line-through}
+#v-train.live .fitchips{display:none}

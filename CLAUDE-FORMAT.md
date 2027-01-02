@@ -25,6 +25,7 @@ Put the block in a code block on its own, with nothing else inside it.
 Rules
 - Dates are YYYY-MM-DD, times HH:MM (24-hour), Australia/Brisbane. Leave date out to mean today.
 - meal: Breakfast, Lunch, Dinner or Snacks. Food values are for the amount eaten (carbs exclude fibre, as on Australian labels); sodium in mg.
+- Minerals are optional, in mg: "iron", "calcium", "potassium", "magnesium". Add them to food items, saveFood per100 and recipe ingredient per100 when you know them; leave them out when you don't (the app treats a missing value as unknown, not 0).
 - Recipes:
   - serves is how many serves the whole recipe makes. grams is the raw weight of each ingredient used in the whole recipe; amount is the wording to show (optional).
   - Give per100 (values per 100 g, same keys as saveFood) for every ingredient, unless Joe has said it is already one of his saved foods. Then give the name exactly as it is saved and you can leave per100 out; the app uses his saved numbers.

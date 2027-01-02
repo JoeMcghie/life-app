@@ -87,7 +87,8 @@
 
 <section id="v-train" hidden>
   <div id="trHead">
-    <div class="top"><div><div class="sub" id="trSub">Training</div><h1 id="trTitle">Train</h1></div><div style="text-align:right"><div class="num" id="elapsed" style="font-size:20px;font-weight:700"></div><button class="awake" id="awake" hidden></button></div></div>
+    <div class="top"><div><div class="sub" id="trSub">Fitness</div><h1 id="trTitle">Train</h1></div><div style="text-align:right"><div class="num" id="elapsed" style="font-size:20px;font-weight:700"></div><button class="awake" id="awake" hidden></button></div></div>
+    <div class="row fitchips" style="margin-bottom:12px"><a class="chip on" href="#train" aria-current="page">Train</a><a class="chip" href="#body">Body</a></div>
     <div class="card wotop" id="woTop" hidden>
       <div class="prog" id="woProg"></div>
       <div id="woCur"></div>
@@ -143,9 +144,11 @@
   </div>
 </section>
 <section id="v-body" hidden>
-  <a class="back" href="#more">More</a>
+  <div class="top"><div><div class="sub">Fitness</div><h1>Body</h1></div></div>
+  <div class="row fitchips" style="margin-bottom:12px"><a class="chip" href="#train">Train</a><a class="chip on" href="#body" aria-current="page">Body</a></div>
   <div class="dnav"><button class="ghost" id="bdPrev" aria-label="Previous day">‹</button><button class="ghost" id="bdLabel" aria-label="Go to today"></button><button class="ghost" id="bdNext" aria-label="Next day">›</button></div>
   <div class="between sec"><span>Weight</span><span id="bwDelta"></span></div>
+  <div class="row" id="bwSw" style="margin:0 0 8px"><button class="chip" data-bw="recent">Last 32 days</button><button class="chip" data-bw="all">Since you started</button></div>
   <div class="card" id="bWeight"></div>
   <div class="card" id="bTape"></div>
   <div class="between sec"><span>Body fat</span><span id="bfTarget"></span></div>
@@ -153,6 +156,12 @@
   <div class="between sec"><span>Waist</span><span id="bwaistNow"></span></div>
   <div class="card" id="bWaist"></div>
   <div class="card"><h2>Weigh-ins</h2><div class="list" id="bList" style="margin-top:10px"></div></div>
+</section>
+<section id="v-ideas" hidden>
+  <a class="back" href="#more">More</a>
+  <div class="top"><div><div class="sub" id="idSub"></div><h1>Update ideas</h1></div></div>
+  <div class="card" style="padding:12px 16px"><form id="idForm" class="row" style="flex-wrap:nowrap"><input id="idAdd" placeholder="Add an idea" aria-label="Add an idea" autocomplete="off"><button class="btn">Add</button></form></div>
+  <div id="idList"></div>
 </section>
 <section id="v-data" hidden>
   <a class="back" href="#more">More</a>
@@ -259,7 +268,7 @@
 <nav class="tabs" aria-label="Sections"><div>
   <a href="#today" data-tab="today"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Today</a>
   <a href="#food" data-tab="food"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 7h3"/></svg>Food</a>
-  <a href="#train" data-tab="train"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Train</a>
+  <a href="#train" data-tab="train"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Fitness</a>
   <a href="#money" data-tab="money"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Money</a>
   <a href="#more" data-tab="more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>More</a>
   <button id="syncBtn" class="syncb" data-st="off" aria-label="Sync"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg><span>Sync</span></button>

@@ -5,7 +5,7 @@ const L=window.L;
 const {$,esc,pad,ymd,pd,addDays,addMonths,today,newId,r1,num,fmt,shortDate,longDate,S,toast,fail,sheet,closeSheet,form,confirmBox,calc,foodLine,AREAS}=L;
 const db=()=>L.db;
 const docs=s=>s.docs.map(d=>({id:d.id,...d.data()}));
-const M={bills:[],dates:[],assets:[],mealplan:[],groceries:[],gset:{},accounts:[],tx:[],categories:[],rules:[],balances:[],networth:[],holdings:[],trades:[],taxrules:[],taxclaims:[],projects:[],queue:[],plan:[],mpWeek:0,grStore:'All',dtShow:'Upcoming',pjView:'Board',month:today().slice(0,7),rvFilter:'Uncategorised',rvQ:'',fy:null};
+const M={bills:[],dates:[],assets:[],mealplan:[],groceries:[],gset:{},accounts:[],tx:[],categories:[],rules:[],balances:[],networth:[],holdings:[],trades:[],taxrules:[],taxclaims:[],projects:[],queue:[],plan:[],ideas:[],mpWeek:0,grStore:'All',dtShow:'Upcoming',pjView:'Board',month:today().slice(0,7),rvFilter:'Uncategorised',rvQ:'',fy:null};
 const now=()=>new Date().toISOString();
 const money=(n,dp=2)=>{const v=+n||0;return (v<0?'−$':'$')+Math.abs(v).toLocaleString('en-AU',{minimumFractionDigits:dp,maximumFractionDigits:dp})};
 const money0=n=>money(n,0);
@@ -32,10 +32,10 @@ L.hooks.start.push(()=>{
   db().doc('settings/grocery').onSnapshot(s=>{M.gset=s.exists?{...s.data()}:{};renderAll()},fail);
   sub('accounts','accounts');sub('tx','tx');sub('categories','categories');sub('rules','rules');sub('balances','balances');sub('networth','networth');
   sub('holdings','holdings');sub('trades','trades');sub('taxrules','taxrules');sub('taxclaims','taxclaims');
-  sub('projects','projects');sub('queue','queue');sub('plan','plan');
+  sub('projects','projects');sub('queue','queue');sub('plan','plan');sub('ideas','ideas');
 });
 let pend=false;
-function renderAll(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;for(const f of [renderHub,renderComing,renderTodayMoney,renderTodayPlan,renderBills,renderDates,renderAssets,renderMealPlan,renderGroceries,renderProjects,renderMoney,renderReview,renderNetWorth,renderShares,renderTax])try{f()}catch(e){console.error(f.name,e)}})}
+function renderAll(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;for(const f of [renderIdeas,renderHub,renderComing,renderTodayMoney,renderTodayPlan,renderBills,renderDates,renderAssets,renderMealPlan,renderGroceries,renderProjects,renderMoney,renderReview,renderNetWorth,renderShares,renderTax])try{f()}catch(e){console.error(f.name,e)}})}
 L.hooks.render.push(renderAll);
 L.hooks.route.push(v=>{if(v==='import'&&!IM.rows)renderImport()});
 
@@ -52,7 +52,7 @@ function renderHub(){
   $('#hub').innerHTML=tile('tasks','Tasks',`${openT.length} open${over?` · ${over} overdue`:''}`)+tile('mealplan','Meal plan',mpWeek?`${mpWeek} meals planned this week`:'Nothing planned this week')
    +tile('groceries','Groceries',toBuy?`${toBuy} to buy`:'List is empty')+tile('bills','Bills',billsDue.length?`${billsDue.length} due within a week`:`${M.bills.filter(b=>!b.paid).length} unpaid`)
    +tile('dates','Dates',nextDate?`Next: ${esc(nextDate.title)}, ${when(nextDate.next)}`:'No dates yet')+tile('assets','Assets',assetsDue?`${assetsDue} due within 30 days`:`${M.assets.length} tracked`)
-   +tile('projects','Projects',`${activeP} active${waiting?` · ${waiting} waiting on you`:''}`)+tile('body','Body','Weight, body fat and waist')+tile('data','Goals and data','Daily goals, backup and sync');
+   +tile('projects','Projects',`${activeP} active${waiting?` · ${waiting} waiting on you`:''}`)+tile('ideas','Update ideas',(()=>{const o=M.ideas.filter(x=>x.status!=='done').length,d=M.ideas.length-o;return M.ideas.length?`${o} idea${o===1?'':'s'}${d?` · ${d} done`:''}`:'Jot down ideas for the app'})())+tile('data','Goals and data','Daily goals, backup and sync');
 }
 
 /* ---------- Today cards ---------- */
@@ -434,6 +434,21 @@ on('#taxChips',(k,v)=>{M.fy=+v;renderTax()});
 on('#taxBody',(k,v)=>{if(k==='fy'){M.fy=+v;renderTax()}else if(k==='addclaim')claimForm();else if(k==='claim')claimForm(M.taxclaims.find(c=>c.id===v));else if(k==='claimtx'){const x=M.tx.find(y=>y.id===v);x&&txSheet(x)}else if(k==='taxrules')rulesSheet();
   else if(k==='csv'){const list=claimsFor(M.fy);const lines=[['Financial year','Date','Person','Type','Description','Account','Paid','Percent','Claim','Note'].join(',')].concat(list.map(c=>[fyLabel(M.fy),c.date,c.person,c.type,c.desc,c.account,c.paid.toFixed(2),c.percent,c.claim.toFixed(2),c.note].map(csvCell).join(',')));saveFile(`Tax ${fyLabel(M.fy)}.csv`,lines.join('\r\n')+'\r\n','text/csv')}});
 
+
+/* ---------- Update ideas ---------- */
+function renderIdeas(){if(!$('#idList'))return;const open=M.ideas.filter(x=>x.status!=='done').sort((a,b)=>(a.created||'').localeCompare(b.created||'')),done=M.ideas.filter(x=>x.status==='done').sort((a,b)=>(b.doneDate||'').localeCompare(a.doneDate||''));
+  $('#idSub').textContent=`${open.length} idea${open.length===1?'':'s'}${done.length?` · ${done.length} done`:''}`;
+  const tk='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+  const row=x=>`<div class="nt${x.status==='done'?' done':''}"><button class="tick${x.status==='done'?' done':''}" data-k="idtick" data-v="${esc(x.id)}" aria-label="${x.status==='done'?'Mark not done':'Mark done'}: ${esc(x.text)}">${x.status==='done'?tk:''}</button><button class="grow" data-k="idedit" data-v="${esc(x.id)}"><div class="txt">${esc(x.text)}</div><div class="tiny mute">${x.status==='done'?'Done '+esc(shortDate(x.doneDate||today())):'Added '+esc(shortDate((x.created||today()).slice(0,10)))}</div></button><button class="x" data-k="iddel" data-v="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">×</button></div>`;
+  $('#idList').innerHTML=`<div class="card"><div class="between"><h2>Ideas</h2>${open.length?'<button class="ghost" data-k="idcopy" style="min-height:38px">Copy all</button>':''}</div><div class="list" style="margin-top:8px">${open.map(row).join('')||'<div class="empty">No ideas yet. Add one above.</div>'}</div></div>`
+   +(done.length?`<div class="card"><h2 style="font-size:15px;color:var(--mute)">Done · ${done.length}</h2><div class="list" style="margin-top:8px">${done.map(row).join('')}</div></div>`:'')}
+$('#idForm').onsubmit=async e=>{e.preventDefault();const v=$('#idAdd').value.trim();if(!v)return;await put('ideas/'+newId(),{text:v.slice(0,500),status:'open',created:now(),updatedAt:now()});$('#idAdd').value='';$('#idAdd').focus()};
+on('#idList',async(k,v)=>{const x=M.ideas.find(i=>i.id===v);
+  if(k==='idtick'&&x)put('ideas/'+v,{...strip(x),status:x.status==='done'?'open':'done',doneDate:x.status==='done'?'':today(),updatedAt:now()});
+  else if(k==='iddel'&&x)del('ideas/'+v,'Idea',strip(x));
+  else if(k==='idedit'&&x)form('Edit idea',[['text','Idea','area',x.text]],async f=>{if(!f.text){toast('Add the idea.');return false}await put('ideas/'+v,{...strip(x),text:f.text.slice(0,500),updatedAt:now()})});
+  else if(k==='idcopy'){const t=M.ideas.filter(i=>i.status!=='done').sort((a,b)=>(a.created||'').localeCompare(b.created||'')).map((i,n)=>`${n+1}. ${i.text}`).join('\n');
+    try{await navigator.clipboard.writeText('Update ideas for the Life System app:\n'+t);toast('Copied. You can paste them into a chat with Claude.')}catch(e){sheet('Copy your ideas',`<textarea readonly style="min-height:200px">${esc('Update ideas for the Life System app:\n'+t)}</textarea><div class="tiny mute" style="margin-top:6px">Press and hold to select, then copy.</div>`)}}});
 /* ---------- Projects, waiting on you and day plan ---------- */
 /* A finished workout marks today's gym block done on the day plan, or adds one */
 const hm=iso=>{const d=new Date(iso);return isNaN(d)?'':pad(d.getHours())+':'+pad(d.getMinutes())};

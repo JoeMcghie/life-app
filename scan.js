@@ -49,15 +49,15 @@ async function got(code){stopCam();C.code=norm(code);const f=savedFor(code);if(f
   if(location.hash!=='#scan')return;C.st='form';render()}
 function fromOFF(p){const n=p.nutriments||{},g=k=>{const v=n[k+'_100g'];return v==null||v===''||isNaN(+v)?null:+v};
   let kcal=g('energy-kcal');if(kcal==null&&g('energy')!=null)kcal=g('energy')/4.184;let sod=g('sodium');sod=sod!=null?sod*1000:(g('salt')!=null?g('salt')/2.5*1000:null);
-  const per={kcal:kcal!=null?Math.round(kcal):null,protein:g('proteins'),fat:g('fat'),carbs:g('carbohydrates'),fibre:g('fiber'),sodium:sod!=null?Math.round(sod):null,sugars:g('sugars'),satfat:g('saturated-fat')};
-  for(const k in per)if(per[k]!=null&&k!=='kcal'&&k!=='sodium')per[k]=r1(per[k]);
+  const per={kcal:kcal!=null?Math.round(kcal):null,protein:g('proteins'),fat:g('fat'),carbs:g('carbohydrates'),fibre:g('fiber'),sodium:sod!=null?Math.round(sod):null,sugars:g('sugars'),satfat:g('saturated-fat'),iron:g('iron')!=null?g('iron')*1000:null,calcium:g('calcium')!=null?g('calcium')*1000:null,potassium:g('potassium')!=null?g('potassium')*1000:null,magnesium:g('magnesium')!=null?g('magnesium')*1000:null};
+  for(const k in per)if(per[k]!=null&&k!=='kcal'&&k!=='sodium')per[k]=['potassium','calcium','magnesium'].includes(k)?Math.round(per[k]):r1(per[k]);
   return{name:String(p.product_name_en||p.product_name||'').trim().slice(0,120),brand:String(p.brands||'').split(',')[0].trim().slice(0,80),serveG:+p.serving_quantity>0?r1(+p.serving_quantity):'',per}}
 function done(id,msg){const f=S.foods.get(id);C.st='cam';
   if(forRecipe()){L.recipeScanClear();toast(msg+(f?': '+f.name:''));L.recipeAddIngredient(id);return}
   toast(msg+(f?': '+f.name:''));S.day=today();L.subDay();location.hash='food';setTimeout(()=>L.pickFood(id),80)}
 
 /* ---------- screens ---------- */
-const FL=[['kcal','kcal /100 g'],['protein','Protein g'],['fat','Fat g'],['carbs','Carbs g'],['fibre','Fibre g'],['sodium','Sodium mg'],['sugars','Sugars g'],['satfat','Sat fat g']];
+const FL=[['kcal','kcal /100 g'],['protein','Protein g'],['fat','Fat g'],['carbs','Carbs g'],['fibre','Fibre g'],['sodium','Sodium mg'],['sugars','Sugars g'],['satfat','Sat fat g'],['iron','Iron mg'],['calcium','Calcium mg'],['potassium','Potassium mg'],['magnesium','Magnesium mg']];
 function render(){const b=$('#scBody'),bk=$('#scBack');if(!b)return;const rc=forRecipe();
   if(C.st==='form'){bk.textContent='Scan again';bk.href='#scan';bk.dataset.again='1'}else{delete bk.dataset.again;bk.textContent=rc?'Recipe':'Food';bk.href=rc?'#recipeedit':'#food'}
   if(C.st==='cam'){b.innerHTML=`<div class="top"><div><div class="sub">${rc?'Add an ingredient':'Add a food'}</div><h1>Scan barcode</h1></div></div>
@@ -75,7 +75,7 @@ function render(){const b=$('#scBody'),bk=$('#scBack');if(!b)return;const rc=for
    ${C.src==='off'?'':`<div class="card"><h2>Not on the label?</h2><p class="small mute" style="margin:6px 0 0">You can also send your food chat a photo of the nutrition panel and paste its block in More. The barcode is saved with whatever you save here.</p></div>`}`}}
 async function saveForm(mode){const fm=$('#scForm');const val=k=>num(fm.elements[k].value);const name=fm.elements.name.value.trim();
   if(!name){toast('Add a name.');fm.elements.name.focus();return}if(val('kcal')==null){toast('Add kcal per 100 g.');fm.elements.kcal.focus();return}
-  const per100={};for(const k of NUT)per100[k]=val(k)||0;const sg=val('serveG')||0;
+  const per100={};for(const k of NUT){if(L.MIN.includes(k)){if(val(k)!=null)per100[k]=val(k)}else per100[k]=val(k)||0}const sg=val('serveG')||0;
   const data={name,brand:fm.elements.brand.value.trim(),serveName:sg?'serve':'',serveG:sg,per100,notes:C.src==='off'?'From Open Food Facts, checked by you':'',kind:'food',barcode:C.code,source:C.src==='off'?'openfoodfacts':'app',createdAt:now(),updatedAt:now()};
   const id=newId();try{await db().doc('foods/'+id).set(data);S.foods.set(id,{id,...data})}catch(e){fail(e);return}
   if(mode==='only'){C.st='cam';toast('Saved '+name);location.hash='food';return}done(id,'Saved')}

@@ -16,6 +16,7 @@ const bfOf=b=>{if(!b)return null;if(b.bodyFat!=null&&b.bodyFat!=='')return +b.bo
 /* ---------- data ---------- */
 L.hooks.start.push(()=>{db().collection('body').onSnapshot(s=>{B.body=docs(s).filter(b=>b.date).sort((a,b)=>a.date.localeCompare(b.date));render()},fail);watchMonths()});
 L.hooks.render.push(()=>render());
+$('#bwSw').addEventListener('click',e=>{const x=e.target.closest('[data-bw]');if(!x)return;localStorage.setItem('bwMode',x.dataset.bw);render()});
 function watchMonths(){const need=new Set([B.day.slice(0,7),addDays(B.day,-WIN).slice(0,7)]);
   for(const m of need){if(B.subs.has(m))continue;B.subs.set(m,db().collection(`log/${m}/entries`).onSnapshot(s=>{for(const k of [...B.food.keys()])if(k.startsWith(m))B.food.delete(k);
     for(const d of s.docs){const e=d.data();if(!e.date)continue;const t=B.food.get(e.date)||{kcal:0,sodium:0,sugars:0};t.kcal+=+e.kcal||0;t.sodium+=+e.sodium||0;t.sugars+=+e.sugars||0;B.food.set(e.date,t)}render()},fail))}}
@@ -52,12 +53,26 @@ function lineChart(series,{lo,hi,step,unit,target,label}){const all=series.flatM
    ${series.map(s=>`<path d="${path(s.pts.map(p=>[xr(pd(p[0]).getTime()),y(p[1])]))}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>${s.pts.map(p=>`<circle cx="${xr(pd(p[0]).getTime()).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="2.6" fill="${s.color}"/>`).join('')}`).join('')}
    <text x="${PADL}" y="170">${esc(shortDate(dates[0]))}</text><text x="${W-PADR}" y="170" text-anchor="end">${esc(shortDate(dates[dates.length-1]))}</text></svg>`}
 
+
+function allTimeChart(){const ws=B.body.filter(x=>num(x.weight)!=null&&x.date<=B.day);if(ws.length<2)return '<div class="empty">Weigh in a few more times to see the long-term line.</div>';
+  const d0=ws[0].date,n=Math.round((pd(B.day)-pd(d0))/864e5)+1,X=i=>PADL+(n>1?i/(n-1):1)*(W-PADL-PADR),pts=[];
+  for(let i=0;i<n;i++){const v=avg7(addDays(d0,i));if(v!=null)pts.push([X(i),v])}
+  const vals=ws.map(x=>+x.weight);let lo=Math.floor(Math.min(...vals)-0.5),hi=Math.ceil(Math.max(...vals)+0.5);if(hi-lo<2)hi=lo+2;const top=12,bot=150,y=v=>bot-(v-lo)/(hi-lo)*(bot-top),step=hi-lo>8?2:1;
+  let ticks='';const every=n>400?3:1;let k=0;for(let i=0;i<n;i++){const d=addDays(d0,i);if(d.slice(8)==='01'&&i>8&&i<n-8){if(k++%every===0)ticks+=`<text x="${X(i).toFixed(1)}" y="168" text-anchor="middle">${pd(d).toLocaleDateString('en-AU',{month:'short'})}</text>`}}
+  const dots=ws.map(x=>`<circle cx="${X(Math.round((pd(x.date)-pd(d0))/864e5)).toFixed(1)}" cy="${y(+x.weight).toFixed(1)}" r="2" fill="var(--mute)" opacity=".55"/>`).join('');
+  const g=goal('weight');
+  return `<svg class="chart" viewBox="0 0 ${W} 190" role="img" aria-label="7-day average weight since ${esc(shortDate(d0))}">${axisY(lo,hi,top,bot,step,v=>v)}${g&&g>=lo&&g<=hi?`<line x1="${PADL}" x2="${W-PADR}" y1="${y(g).toFixed(1)}" y2="${y(g).toFixed(1)}" stroke="var(--warn)" stroke-dasharray="5 4" stroke-width="1.5"/>`:''}${dots}
+   <path d="${path(pts.map(p=>[p[0],y(p[1])]))}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${ticks}
+   <text x="${PADL}" y="184">${esc(shortDate(d0))}</text><text x="${W-PADR}" y="184" text-anchor="end">${esc(shortDate(B.day))}</text></svg><div class="tiny mute" style="margin-top:6px">kg · line = 7-day average · dots = each weigh-in${g?' · dashed = goal':''}</div>`}
 /* ---------- page ---------- */
 function render(){if(!$('#v-body')||!db())return;const d=B.day,t=today();
   $('#bdLabel').textContent=(d===t?'Today · ':'')+shortDate(d);$('#bdNext').disabled=d>=t;
   const rec=B.body.find(b=>b.date===d),last=[...B.body].reverse().find(b=>b.date<=d&&num(b.weight)!=null),a=avg7(d),aw=avg7(addDays(d,-7));
   $('#bwDelta').textContent=a!=null&&aw!=null?`${a-aw>=0?'+':'−'}${fmt(Math.abs(a-aw),1)} kg vs last week`:'';
-  $('#bWeight').innerHTML=`<div style="font-size:20px;font-weight:700">${rec&&num(rec.weight)!=null?fmt(rec.weight,1)+' kg':last?fmt(last.weight,1)+' kg <span class="small mute" style="font-weight:400">last weighed '+esc(shortDate(last.date))+'</span>':'No weigh-ins yet'}</div><div class="small mute">${esc(shortDate(d))}${a!=null?' · 7-day avg '+fmt(a,1)+' kg':''}${goal('weight')?' · goal '+fmt(goal('weight'),1)+' kg':''}</div><div style="margin-top:10px">${weightChart()}</div>`;
+  const mode=localStorage.getItem('bwMode')==='all'?'all':'recent';document.querySelectorAll('#bwSw [data-bw]').forEach(x=>{const o=x.dataset.bw===mode;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});
+  if(mode==='all'){const ws=B.body.filter(x=>num(x.weight)!=null&&x.date<=d),first=ws[0]?avg7(ws[0].date):null,now=avg7(d)??(ws.length?+ws[ws.length-1].weight:null);
+    $('#bWeight').innerHTML=ws.length?`<div style="font-size:20px;font-weight:700">${now!=null?fmt(now,1)+' kg <span class="small mute" style="font-weight:400">7-day average</span>':''}</div><div class="small mute">${first!=null&&now!=null?`${now-first>=0?'+':'−'}${fmt(Math.abs(now-first),1)} kg since ${esc(shortDate(ws[0].date))} · `:''}${ws.length} weigh-in${ws.length===1?'':'s'}</div><div style="margin-top:10px">${allTimeChart()}</div>`:'<div class="empty">No weigh-ins yet.</div>'}
+  else $('#bWeight').innerHTML=`<div style="font-size:20px;font-weight:700">${rec&&num(rec.weight)!=null?fmt(rec.weight,1)+' kg':last?fmt(last.weight,1)+' kg <span class="small mute" style="font-weight:400">last weighed '+esc(shortDate(last.date))+'</span>':'No weigh-ins yet'}</div><div class="small mute">${esc(shortDate(d))}${a!=null?' · 7-day avg '+fmt(a,1)+' kg':''}${goal('weight')?' · goal '+fmt(goal('weight'),1)+' kg':''}</div><div style="margin-top:10px">${weightChart()}</div>`;
   renderTape(rec);
   // body fat
   const h=goal('height'),tg=goal('bodyFat')??15;$('#bfTarget').textContent='Target '+fmt(tg,1)+'%';
